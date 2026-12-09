@@ -1,0 +1,30 @@
+import sys
+from pathlib import Path
+
+def parse_keys(filepath):
+    keys = set()
+    path = Path(filepath)
+    if not path.exists():
+        print(f"Error: {filepath} not found.")
+        sys.exit(1)
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            keys.add(line.split("=", 1)[0].strip())
+    return keys
+
+def main():
+    example_file = sys.argv[1] if len(sys.argv) > 1 else ".env.example"
+    env_file = sys.argv[2] if len(sys.argv) > 2 else ".env"
+
+    required = parse_keys(example_file)
+    actual = parse_keys(env_file)
+    missing = sorted(required - actual)
+
+    if missing:
+        print(f"Missing keys in {env_file}: {', '.join(missing)}")
+        sys.exit(1)
+    print(f"All {len(required)} environment variables verified.")
+
+if __name__ == "__main__":
+    main()
